@@ -5,7 +5,6 @@ import { uploadedFileSchema } from '../utils/validate.js';
 import logger from '../utils/logger.js';
 import { withRetry } from '../utils/retry.js';
 
-
 type UploadedFile = z.infer<typeof uploadedFileSchema>;
 
 const FOLDER_ID = process.env.GOOGLE_DRIVE_FOLDER_ID;

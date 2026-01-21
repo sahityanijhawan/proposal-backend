@@ -29,8 +29,8 @@ export async function appendToGoogleSheets(
 				data.average_bill,
 				data.system_addon,
 				data.system_removal,
-				usageLinks.join(', '),
-				discountLinks.join(', '),
+				usageLinks.join("\n"),
+				discountLinks.join("\n"),
 				data.proposal_notes
 			];
 
