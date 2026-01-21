@@ -6,6 +6,7 @@ import { IncomingForm } from "formidable";
 import fs from 'fs';
 import { uploadToDrive } from "../services/googleDrive.js";
 import { appendToGoogleSheets } from "../services/googleSheet.js";
+import { sendToGHL } from "../services/goHighLevel.js";
 
 export const config = {
     api: {
@@ -86,7 +87,11 @@ export default async function submitLead(req: any, res: any) {
 
         // 3. Log to Google Sheets
         logger.info("Adding data to Google Sheet...");
-        await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
+        // await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
+
+        // 4. Sync to GoHighLevel CRM
+        logger.info("Syncing to GoHighLevel CRM...");
+        // await sendToGHL(validatedData, usageLinks, discountLinks);
 
         return res.status(200).json({ 
             success: true, 
