@@ -30,8 +30,11 @@ function setCorsHeaders(req: any, res: any) {
 }
 
 export default async function submitLead(req: any, res: any) {
+    logger.info("Submitting lead 1...");
     // Apply CORS headers FIRST
     setCorsHeaders(req, res);
+
+    logger.info("Submitting lead 2...");
   
     // Handle preflight request
     if (req.method === "OPTIONS") {
@@ -42,9 +45,11 @@ export default async function submitLead(req: any, res: any) {
         return res.status(405).json({ error: "Method not allowed" });
     }
 
+    logger.info("Submitting lead 3...");
+
     const form = new IncomingForm({ multiples: true });
 
-    logger.info("Submitting lead...");
+    logger.info("Submitting lead 4...");
     try {
         // Parse the incoming multipart/form-data
         const [fields, files] = await new Promise<[any, any]>((resolve, reject) => {
@@ -87,10 +92,10 @@ export default async function submitLead(req: any, res: any) {
 
         // 3. Log to Google Sheets
         logger.info("Adding data to Google Sheet...");
-        // await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
+        await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
 
         // 4. Sync to GoHighLevel CRM
-        logger.info("Syncing to GoHighLevel CRM...");
+        // logger.info("Syncing to GoHighLevel CRM...");
         // await sendToGHL(validatedData, usageLinks, discountLinks);
 
         return res.status(200).json({ 
