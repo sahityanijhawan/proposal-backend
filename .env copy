@@ -1,0 +1,20 @@
+NODE_ENV=Development
+
+# Google Chat Details
+GOOGLE_CHAT_SPACE_ID="XXXXXXXX"
+GOOGLE_CHAT_KEY="XXXXXXXX-XXXXXX"
+GOOGLE_CHAT_TOKEN="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+GOOGLE_CHAT_WEBHOOK_URL="https://chat.googleapis.com/v1/spaces/SPACE_ID/messages?key=KEY&token=TOKEN"
+
+# Google Drive Details
+GOOGLE_SERVICE_ACCOUNT_EMAIL="xxxxxxx-account@xxxxx-12345.iam.gserviceaccount.com"
+GOOGLE_PRIVATE_KEY="XXXXXXXXXXXXX"
+GOOGLE_DRIVE_FOLDER_ID="XXXXXXXXXXXXXXX"
+
+# Google Sheet Details
+GOOGLE_SHEET_ID="XXXXXXXXXXXXXXX_XXXXXXXX-XXXXXXX"
+
+# GoHigh Level Details
+GHL_WEBHOOK_URL="https://services.leadconnectorhq.com/hooks/XXXXXXXXXXXXX/webhook-trigger/XXXXX-XXXXXXX-XXXXXX-XXXXX"
+
+FRONTEND_ORIGIN="http://localhost:5000"
