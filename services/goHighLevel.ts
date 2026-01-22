@@ -1,8 +1,10 @@
+import logger from "../utils/logger.js";
+
 export async function sendToGHL(data: any, usageLinks: string[], discountLinks: string[]) {
     const WEBHOOK_URL = process.env.GHL_WEBHOOK_URL;
 
     if (!WEBHOOK_URL) {
-        console.warn("GHL Webhook URL is missing in environment variables.");
+        logger.warn("GHL Webhook URL is missing in environment variables.");
         return;
     }
 
@@ -26,6 +28,7 @@ export async function sendToGHL(data: any, usageLinks: string[], discountLinks: 
             timestamp: new Date().toISOString()
         };
 
+        logger.info({payload}, "GoHighLevel Payload:");
         // 4. Send the cleaned JSON payload to the GHL Webhook
         const response = await fetch(WEBHOOK_URL, {
             method: 'POST',
@@ -40,11 +43,11 @@ export async function sendToGHL(data: any, usageLinks: string[], discountLinks: 
             throw new Error(`GHL Webhook responded with status: ${response.status} - ${errorText}`);
         }
 
-        console.log("✓ Successfully synced lead to GoHighLevel");
+        logger.info("✓ Successfully synced lead to GoHighLevel");
     } catch (error) {
         // Calculate size for logging to help troubleshoot if it ever fails again
         const payloadString = JSON.stringify(data);
         const sizeInKb = Buffer.byteLength(payloadString) / 1024;
-        console.error(`✗ GoHighLevel Sync Failed (Approx. Size: ${sizeInKb.toFixed(2)} KB):`, error);
+        logger.error({error}, `✗ GoHighLevel Sync Failed (Approx. Size: ${sizeInKb.toFixed(2)} KB):`);
     }
 }
