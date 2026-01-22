@@ -88,7 +88,7 @@ export default async function submitLead(req: any, res: any) {
 
         // 2. Send to Google Chat with Retry logic
         logger.info("Sending data to Google Chat...");
-        // await sendToGoogleChat(validatedData, usageLinks, discountLinks);
+        await sendToGoogleChat(validatedData, usageLinks, discountLinks);
 
         // 3. Log to Google Sheets
         logger.info("Adding data to Google Sheet...");
