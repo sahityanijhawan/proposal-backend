@@ -98,7 +98,7 @@ export default async function submitLead(req: any, res: any) {
         logger.info("Syncing to GoHighLevel CRM...");
         await sendToGHL(validatedData, usageLinks, discountLinks);
 
-        return res.status(200).json({ 
+        return res.status(200).json({
             success: true, 
             message: "Lead submitted and notification sent" 
         });
