@@ -95,8 +95,8 @@ export default async function submitLead(req: any, res: any) {
         await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
 
         // 4. Sync to GoHighLevel CRM
-        // logger.info("Syncing to GoHighLevel CRM...");
-        // await sendToGHL(validatedData, usageLinks, discountLinks);
+        logger.info("Syncing to GoHighLevel CRM...");
+        await sendToGHL(validatedData, usageLinks, discountLinks);
 
         return res.status(200).json({ 
             success: true, 
