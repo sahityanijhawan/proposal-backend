@@ -3,7 +3,7 @@ import { withRetry } from "../utils/retry.js";
 import logger from "../utils/logger.js";
 
 // You should store this in your .env file and access it via a config file
-const GOOGLE_CHAT_WEBHOOK_URL = process.env.GOOGLE_CHAT_WEBHOOK_URL;
+const GOOGLE_CHAT_WEBHOOK_URL = `https://chat.googleapis.com/v1/spaces/${process.env.GOOGLE_CHAT_SPACE_ID}/messages?key=${process.env.GOOGLE_CHAT_KEY}&token=${process.env.GOOGLE_CHAT_TOKEN}`;
 
 export async function sendToGoogleChat(
     data: ProposalFormPayload,
