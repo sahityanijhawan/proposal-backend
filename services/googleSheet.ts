@@ -118,7 +118,7 @@ export async function appendToGoogleSheets(
 
 			await sheets.spreadsheets.values.append({
 				spreadsheetId: SHEET_ID,
-				range: `${sheetName}!A1`, // Updated for 21 columns
+				range: `${sheetName}!A1`,
 				valueInputOption: 'USER_ENTERED',
 				insertDataOption: 'INSERT_ROWS',
 				requestBody: {
