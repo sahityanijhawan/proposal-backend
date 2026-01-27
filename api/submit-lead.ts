@@ -87,16 +87,16 @@ export default async function submitLead(req: any, res: any) {
         logger.info({ usageLinks, discountLinks }, "All files uploaded successfully");
 
         // 2. Send to Google Chat with Retry logic
-        logger.info("Sending data to Google Chat...");
-        await sendToGoogleChat(validatedData, usageLinks, discountLinks);
+        // logger.info("Sending data to Google Chat...");
+        // await sendToGoogleChat(validatedData, usageLinks, discountLinks);
 
         // 3. Log to Google Sheets
         logger.info("Adding data to Google Sheet...");
         await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
 
         // 4. Sync to GoHighLevel CRM
-        logger.info("Syncing to GoHighLevel CRM...");
-        await sendToGHL(validatedData, usageLinks, discountLinks);
+        // logger.info("Syncing to GoHighLevel CRM...");
+        // await sendToGHL(validatedData, usageLinks, discountLinks);
 
         return res.status(200).json({
             success: true, 
