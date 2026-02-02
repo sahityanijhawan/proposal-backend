@@ -43,7 +43,8 @@ export const proposalFormSchema = z.object({
 
     // Files (parsed separately)
     usage_info: z.array(uploadedFileSchema).optional(),
-    discount_proof: z.array(uploadedFileSchema).optional()
+    discount_proof: z.array(uploadedFileSchema).optional(),
+    status: z.string().optional()
 }).refine(
     (data) => {
         if (data.discount_type !== "none") {
