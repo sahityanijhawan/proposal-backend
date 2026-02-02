@@ -92,22 +92,22 @@ export default async function submitLead(req: any, res: any) {
         const leadId = await saveToDatabase(validatedData, usageLinks, discountLinks);
         
         // 3. Send to Google Chat with Retry logic
-        // logger.info("Sending data to Google Chat...");
-        // await sendToGoogleChat(validatedData, usageLinks, discountLinks);
+        logger.info("Sending data to Google Chat...");
+        await sendToGoogleChat(validatedData, usageLinks, discountLinks);
 
         logger.info("Updating status to google-chat...");
         await updateStatus(leadId, 'google-chat');
 
         // 4. Log to Google Sheets
-        // logger.info("Adding data to Google Sheet...");
-        // await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
+        logger.info("Adding data to Google Sheet...");
+        await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
 
         logger.info("Updating status to google-sheet...");
         await updateStatus(leadId, 'google-sheet');
 
         // 5. Sync to GoHighLevel CRM
-        // logger.info("Syncing to GoHighLevel CRM...");
-        // await sendToGHL(validatedData, usageLinks, discountLinks);
+        logger.info("Syncing to GoHighLevel CRM...");
+        await sendToGHL(validatedData, usageLinks, discountLinks);
 
         logger.info("Updating status to gohighlevel...");
         await updateStatus(leadId, 'gohighlevel');
