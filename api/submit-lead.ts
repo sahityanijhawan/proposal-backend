@@ -33,12 +33,12 @@ function setCorsHeaders(req: any, res: any) {
 
 export default async function submitLead(req: any, res: any) {
     logger.info("Submitting lead 1... Setting CORS Headers");
-    Sentry.logger.info('Submitting lead 1...');
+    Sentry.logger.info('Submitting lead 1... Setting CORS Headers');
     // Apply CORS headers FIRST
     setCorsHeaders(req, res);
 
-    logger.info("Submitting lead 2...");
-    Sentry.logger.info('Submitting lead 2...');
+    // logger.info("Submitting lead 2...");
+    // Sentry.logger.info('Submitting lead 2...');
   
     // Handle preflight request
     if (req.method === "OPTIONS") {
@@ -50,14 +50,14 @@ export default async function submitLead(req: any, res: any) {
         return res.status(405).json({ error: "Method not allowed" });
     }
 
-    logger.info("Submitting lead 3...");
-    Sentry.logger.info('Submitting lead 3...');
+    // logger.info("Submitting lead 3...");
+    // Sentry.logger.info('Submitting lead 3...');
 
     const form = new IncomingForm({ multiples: true });
 
-    logger.info("Submitting lead 4...");
-    Sentry.logger.info('Submitting lead 4...');
-    return await Sentry.withIsolationScope(async () => {
+    // logger.info("Submitting lead 4...");
+    // Sentry.logger.info('Submitting lead 4...');
+    // return await Sentry.withIsolationScope(async () => {
         try {
             // Parse the incoming multipart/form-data
             const [fields, files] = await new Promise<[any, any]>((resolve, reject) => {
@@ -97,25 +97,13 @@ export default async function submitLead(req: any, res: any) {
 
             logger.info("Syncing to all services in parallel...");
             Sentry.logger.info("Syncing to all services in parallel...");                                       
-            await Sentry.startSpan({ name: "External Services Sync" }, async () => {
+            // await Sentry.startSpan({ name: "External Services Sync" }, async () => {
                 await Promise.all([
                     // sendToGoogleChat(validatedData, usageLinks, discountLinks),
                     appendToGoogleSheets(validatedData, usageLinks, discountLinks),
                     // sendToGHL(validatedData, usageLinks, discountLinks)
                 ]);
-            });
-
-            // 2. Send to Google Chat with Retry logic
-            /* logger.info("Sending data to Google Chat...");
-            await sendToGoogleChat(validatedData, usageLinks, discountLinks);
-
-            // 3. Log to Google Sheets
-            logger.info("Adding data to Google Sheet...");
-            await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
-
-            // 4. Sync to GoHighLevel CRM
-            logger.info("Syncing to GoHighLevel CRM...");
-            await sendToGHL(validatedData, usageLinks, discountLinks); */
+            // });
             
             return res.status(200).json({
                 success: true, 
@@ -153,7 +141,7 @@ export default async function submitLead(req: any, res: any) {
             // CRITICAL: Force Sentry to send data before the lambda shuts down
             await Sentry.flush(2000);
         }
-    });
+    // });
 }
 
 
