@@ -32,12 +32,13 @@ function setCorsHeaders(req: any, res: any) {
 }
 
 export default async function submitLead(req: any, res: any) {
-    logger.info("Submitting lead 1...");
+    logger.info("Submitting lead 1... Setting CORS Headers");
     Sentry.logger.info('Submitting lead 1...');
     // Apply CORS headers FIRST
     setCorsHeaders(req, res);
 
     logger.info("Submitting lead 2...");
+    Sentry.logger.info('Submitting lead 2...');
   
     // Handle preflight request
     if (req.method === "OPTIONS") {
@@ -45,14 +46,17 @@ export default async function submitLead(req: any, res: any) {
     }
   
     if (req.method !== "POST") {
+        Sentry.logger.error('Method not allowed');
         return res.status(405).json({ error: "Method not allowed" });
     }
 
     logger.info("Submitting lead 3...");
+    Sentry.logger.info('Submitting lead 3...');
 
     const form = new IncomingForm({ multiples: true });
 
     logger.info("Submitting lead 4...");
+    Sentry.logger.info('Submitting lead 4...');
     return await Sentry.withIsolationScope(async () => {
         try {
             // Parse the incoming multipart/form-data
@@ -80,6 +84,7 @@ export default async function submitLead(req: any, res: any) {
 
             // 1. Upload Usage Files
             logger.info("Uploading files to Google Drive...");
+            Sentry.logger.info('Uploading files to Google Drive...');
             const usageLinks = await Promise.all(
                 (validatedData.usage_info ?? []).map(file => uploadToDrive(file, leadFullName))
             );
@@ -91,6 +96,7 @@ export default async function submitLead(req: any, res: any) {
             logger.info({ usageLinks, discountLinks }, "All files uploaded successfully");
 
             logger.info("Syncing to all services in parallel...");
+            Sentry.logger.info("Syncing to all services in parallel...");                                       
             await Sentry.startSpan({ name: "External Services Sync" }, async () => {
                 await Promise.all([
                     // sendToGoogleChat(validatedData, usageLinks, discountLinks),
@@ -110,7 +116,7 @@ export default async function submitLead(req: any, res: any) {
             // 4. Sync to GoHighLevel CRM
             logger.info("Syncing to GoHighLevel CRM...");
             await sendToGHL(validatedData, usageLinks, discountLinks); */
-
+            
             return res.status(200).json({
                 success: true, 
                 message: "Lead submitted and notification sent" 
