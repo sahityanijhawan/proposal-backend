@@ -6,6 +6,8 @@ Sentry.init({
 	dsn: process.env.SENTRY_DSN,
 	integrations: [
 		nodeProfilingIntegration(),
+		// send console.log, console.warn, and console.error calls as logs to Sentry
+		Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
 	],
 
 	// Send structured logs to Sentry
@@ -23,7 +25,7 @@ Sentry.init({
 
 // Profiling happens automatically after setting it up with `Sentry.init()`.
 // All spans (unless those discarded by sampling) will have profiling data attached to them.
-Sentry.startSpan({
+/* Sentry.startSpan({
 	op: "test",
 	name: "My First Test Span",
 }, () => {
@@ -38,4 +40,4 @@ Sentry.startSpan({
 	} catch (e) {
 		Sentry.captureException(e);
 	}
-});
+}); */

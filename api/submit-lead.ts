@@ -33,6 +33,7 @@ function setCorsHeaders(req: any, res: any) {
 
 export default async function submitLead(req: any, res: any) {
     logger.info("Submitting lead 1...");
+    Sentry.logger.info('Submitting lead 1...');
     // Apply CORS headers FIRST
     setCorsHeaders(req, res);
 
