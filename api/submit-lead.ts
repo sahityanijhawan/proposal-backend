@@ -3,8 +3,6 @@ import { sendToGoogleChat } from "../services/googleChat.js";
 import { ZodError } from "zod";
 import logger from "../utils/logger.js";
 import { IncomingForm } from "formidable";
-import fs from 'fs';
-import { uploadToDrive } from "../services/googleDrive.js";
 import { appendToGoogleSheets } from "../services/googleSheet.js";
 import { sendToGHL } from "../services/goHighLevel.js";
 import "../config/instrument.js";
@@ -47,13 +45,13 @@ export default async function submitLead(req: any, res: any) {
 
     const form = new IncomingForm({ multiples: true });
 
-    // return await Sentry.withIsolationScope(async () => {
     await Sentry.startSpan({ name: "Submit the form" }, async () => {
         logger.info("Submitting lead... Setting CORS Headers");
         Sentry.logger.info('Submitting lead... Setting CORS Headers');
         try {
-            logger.info("Submitting lead 1...");
-            Sentry.logger.info('Submitting lead 1...');
+            logger.info("Parsing form data...");
+            Sentry.logger.info('Parsing form data...');
+            
             // Parse the incoming multipart/form-data
             const [fields, files] = await new Promise<[any, any]>((resolve, reject) => {
                 form.parse(req, (err, fields, files) => {
@@ -62,43 +60,59 @@ export default async function submitLead(req: any, res: any) {
                 });
             });
 
-            // Format the data to match your Zod schema
-            const rawData = {
-                ...Object.fromEntries(
-                    Object.entries(fields).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])
-                ),
-                usage_info: formatFiles(files.usage_info),
-                discount_proof: formatFiles(files.discount_proof)
+            logger.info("Form data parsed successfully");
+            logger.info("Raw fields:", fields);
+
+            // Helper function to safely parse JSON from formidable fields
+            const parseJsonField = (field: any): any => {
+                if (!field) return null;
+                const value = Array.isArray(field) ? field[0] : field;
+                if (typeof value === 'string') {
+                    try {
+                        return JSON.parse(value);
+                    } catch (e) {
+                        logger.error(`Failed to parse JSON: ${value}`);
+                        return null;
+                    }
+                }
+                return value;
             };
+
+            // Parse URL arrays from JSON strings
+            const usageLinks: string[] = parseJsonField(fields.usage_info_urls) || [];
+            const discountLinks: string[] = parseJsonField(fields.discount_proof_urls) || [];
+
+            logger.info({ usageLinks, discountLinks }, "Parsed file URLs");
+
+            // Format the data to match your Zod schema
+            const rawData: any = {};
+
+            // Copy all non-URL fields
+            Object.entries(fields).forEach(([key, value]) => {
+                if (key !== 'usage_info_urls' && key !== 'discount_proof_urls') {
+                    rawData[key] = Array.isArray(value) ? value[0] : value;
+                }
+            });
+
+            // Add parsed URL arrays
+            rawData.usage_info_urls = usageLinks;
+            rawData.discount_proof_urls = discountLinks;
+
+            logger.info("Validating data...");
+            logger.info("Data to validate:", rawData);
 
             // Validate the parsed data
             const validatedData = proposalFormSchema.parse(rawData);
             logger.info({ email: validatedData.email }, "Lead validated successfully");
 
-            const leadFullName = `${validatedData.first_name}_${validatedData.last_name}`;
-
-            // 1. Upload Usage Files
-            logger.info("Uploading files to Google Drive...");
-            Sentry.logger.info('Uploading files to Google Drive...');
-            // const usageLinks = await Promise.all(
-            //     (validatedData.usage_info ?? []).map(file => uploadToDrive(file, leadFullName))
-            // );
-
-            // // Upload Discount Proof Files
-            // const discountLinks = await Promise.all(
-            //     (validatedData.discount_proof ?? []).map(file => uploadToDrive(file, leadFullName))
-            // );
-            logger.info({ usageLinks, discountLinks }, "All files uploaded successfully");
-
             logger.info("Syncing to all services in parallel...");
             Sentry.logger.info("Syncing to all services in parallel...");
-            // await Sentry.startSpan({ name: "External Services Sync" }, async () => {
-                await Promise.all([
-                    // sendToGoogleChat(validatedData, usageLinks, discountLinks),
-                    appendToGoogleSheets(validatedData, usageLinks, discountLinks),
-                    // sendToGHL(validatedData, usageLinks, discountLinks)
-                ]);
-            // });
+            
+            await Promise.all([
+                sendToGoogleChat(validatedData, usageLinks, discountLinks),
+                appendToGoogleSheets(validatedData, usageLinks, discountLinks),
+                sendToGHL(validatedData, usageLinks, discountLinks)
+            ]);
             
             return res.status(200).json({
                 success: true, 
@@ -137,18 +151,4 @@ export default async function submitLead(req: any, res: any) {
             await Sentry.flush(2000);
         }
     });
-}
-
-
-// Helper to convert formidable files to your Zod Buffer schema
-function formatFiles(fileOrArray: any) {
-    if (!fileOrArray) return [];
-    const files = Array.isArray(fileOrArray) ? fileOrArray : [fileOrArray];
-    return files.map(file => ({
-        fieldname: file.fieldName || "",
-        originalFilename: file.originalFilename || "",
-        mimetype: file.mimetype || "",
-        buffer: fs.readFileSync(file.filepath),
-        size: file.size
-    }));
 }
