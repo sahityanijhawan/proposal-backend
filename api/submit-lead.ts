@@ -47,7 +47,8 @@ export default async function submitLead(req: any, res: any) {
 
     const form = new IncomingForm({ multiples: true });
 
-    return await Sentry.withIsolationScope(async () => {
+    // return await Sentry.withIsolationScope(async () => {
+    await Sentry.startSpan({ name: "Submit the form" }, async () => {
         logger.info("Submitting lead... Setting CORS Headers");
         Sentry.logger.info('Submitting lead... Setting CORS Headers');
         try {
@@ -79,25 +80,25 @@ export default async function submitLead(req: any, res: any) {
             // 1. Upload Usage Files
             logger.info("Uploading files to Google Drive...");
             Sentry.logger.info('Uploading files to Google Drive...');
-            const usageLinks = await Promise.all(
-                (validatedData.usage_info ?? []).map(file => uploadToDrive(file, leadFullName))
-            );
+            // const usageLinks = await Promise.all(
+            //     (validatedData.usage_info ?? []).map(file => uploadToDrive(file, leadFullName))
+            // );
 
-            // Upload Discount Proof Files
-            const discountLinks = await Promise.all(
-                (validatedData.discount_proof ?? []).map(file => uploadToDrive(file, leadFullName))
-            );
+            // // Upload Discount Proof Files
+            // const discountLinks = await Promise.all(
+            //     (validatedData.discount_proof ?? []).map(file => uploadToDrive(file, leadFullName))
+            // );
             logger.info({ usageLinks, discountLinks }, "All files uploaded successfully");
 
             logger.info("Syncing to all services in parallel...");
             Sentry.logger.info("Syncing to all services in parallel...");
-            await Sentry.startSpan({ name: "External Services Sync" }, async () => {
+            // await Sentry.startSpan({ name: "External Services Sync" }, async () => {
                 await Promise.all([
                     // sendToGoogleChat(validatedData, usageLinks, discountLinks),
                     appendToGoogleSheets(validatedData, usageLinks, discountLinks),
                     // sendToGHL(validatedData, usageLinks, discountLinks)
                 ]);
-            });
+            // });
             
             return res.status(200).json({
                 success: true, 
