@@ -96,7 +96,7 @@ export default async function submitLead(req: any, res: any) {
             logger.info({ usageLinks, discountLinks }, "All files uploaded successfully");
 
             logger.info("Syncing to all services in parallel...");
-            Sentry.logger.info("Syncing to all services in parallel...");                                       
+            Sentry.logger.info("Syncing to all services in parallel...");
             // await Sentry.startSpan({ name: "External Services Sync" }, async () => {
                 await Promise.all([
                     // sendToGoogleChat(validatedData, usageLinks, discountLinks),
@@ -110,8 +110,8 @@ export default async function submitLead(req: any, res: any) {
                 message: "Lead submitted and notification sent" 
             });
         } catch (error) {
-            console.error('Error submitting lead:', error);
             logger.error({ error: error }, 'Error submitting lead');
+            Sentry.logger.error("Error submitting lead", { reason: error });
 
             // Recording the error in Sentry
             Sentry.captureException(error);
