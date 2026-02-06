@@ -8,12 +8,6 @@ import { uploadToDrive } from "../services/googleDrive.js";
 import { appendToGoogleSheets } from "../services/googleSheet.js";
 import { sendToGHL } from "../services/goHighLevel.js";
 
-export const config = {
-    api: {
-        bodyParser: false
-    }
-};
-
 function setCorsHeaders(req: any, res: any) {
     const origin = req.headers.origin;
 
@@ -88,15 +82,15 @@ export default async function submitLead(req: any, res: any) {
 
         // 2. Send to Google Chat with Retry logic
         logger.info("Sending data to Google Chat...");
-        await sendToGoogleChat(validatedData, usageLinks, discountLinks);
+        // await sendToGoogleChat(validatedData, usageLinks, discountLinks);
 
-        // 3. Log to Google Sheets
-        logger.info("Adding data to Google Sheet...");
-        await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
+        // // 3. Log to Google Sheets
+        // logger.info("Adding data to Google Sheet...");
+        // await appendToGoogleSheets(validatedData, usageLinks, discountLinks);
 
-        // 4. Sync to GoHighLevel CRM
-        logger.info("Syncing to GoHighLevel CRM...");
-        await sendToGHL(validatedData, usageLinks, discountLinks);
+        // // 4. Sync to GoHighLevel CRM
+        // logger.info("Syncing to GoHighLevel CRM...");
+        // await sendToGHL(validatedData, usageLinks, discountLinks);
 
         return res.status(200).json({
             success: true, 

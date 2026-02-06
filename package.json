@@ -10,7 +10,8 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "start":"node server.js"
   },
   "keywords": [],
   "devDependencies": {
